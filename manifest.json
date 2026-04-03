@@ -1,0 +1,57 @@
+{
+  "name": "content-sync",
+  "version": "1.0.0",
+  "author": "HydeUI Team",
+  "entry_point": "main.lua",
+  "required_api": "1",
+  "enabled": true,
+  "permissions": [
+    "log",
+    {
+      "type": "fs_read",
+      "scope": {
+        "paths": [
+          "content/**",
+          "_posts/**",
+          "_config.yml"
+        ]
+      }
+    },
+    {
+      "type": "fs_write",
+      "scope": {
+        "paths": [
+          "content/**",
+          "_posts/**"
+        ]
+      }
+    },
+    "ui",
+    {
+      "type": "http",
+      "scope": {
+        "domains": [
+          "api.github.com",
+          "*.contentful.com",
+          "*.sanity.io"
+        ]
+      }
+    },
+    "storage",
+    "events"
+  ],
+  "capabilities": [
+    "content",
+    "automation",
+    "integrations"
+  ],
+  "resources": {
+    "memory_mb": 100,
+    "storage_mb": 50,
+    "timeout_ms": 30000,
+    "cpu_percent": 50
+  },
+  "id": "hyde.content-sync",
+  "description": "Fetch, normalise, and publish content from remote sources (Notion, Airtable, Contentful) into Hyde with transforms, caching, and diff-aware writes.",
+  "homepage": "https://github.com/alextheberge/hyde-plugin-content-sync"
+}

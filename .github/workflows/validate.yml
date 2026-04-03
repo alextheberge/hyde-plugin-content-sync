@@ -1,0 +1,43 @@
+name: Validate Package Repo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      HYDE_PLUGIN_ABI_MANIFEST_URL: https://raw.githubusercontent.com/alextheberge/Hyde/main/mvs.plugin-abi.json
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y curl jq zip
+
+      - name: Install mvs-manager
+        run: curl -fsSL https://raw.githubusercontent.com/alextheberge/MVSengine/master/scripts/install.sh | bash
+
+      - name: Validate plugin manifest shape
+        run: |
+          jq -e '.id and .version and .entry_point and .required_api' manifest.json >/dev/null
+
+      - name: Lint MVS manifest
+        run: mvs-manager lint --root . --manifest mvs.json
+
+      - name: Validate against Hyde plugin ABI
+        run: |
+          curl -fsSL "$HYDE_PLUGIN_ABI_MANIFEST_URL" -o /tmp/hyde-plugin-abi.json
+          mvs-manager validate \
+            --host-manifest /tmp/hyde-plugin-abi.json \
+            --extension-manifest mvs.json \
+            --context plugin-abi
+
+      - name: Package smoke test
+        run: |
+          zip -rq /tmp/package.zip . -x '.git/*' '.github/*' 'tests/*'
+          test -f /tmp/package.zip
